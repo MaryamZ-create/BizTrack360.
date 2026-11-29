@@ -1,0 +1,29 @@
+{
+  "name": "biztrack360",
+  "version": "1.0.0",
+  "description": "BizTrack360 is a comprehensive web-based business management platform designed to integrate multiple organizational processes into a centralized system. The platform combines stakeholder management, task allocation, performance monitoring, financial overview, document management, meeting scheduling, notifications, and activity logging.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node src/server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MaryamZ-create/BizTrack360.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/MaryamZ-create/BizTrack360/issues"
+  },
+  "homepage": "https://github.com/MaryamZ-create/BizTrack360#readme",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mysql2": "^3.24.6"
+  }
+}

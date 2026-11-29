@@ -1,0 +1,32 @@
+require('dotenv').config();
+
+const express = require('express');
+const healthRoutes = require('./routes/healthRoutes');
+const errorMiddleware = require('./middleware/errorMiddleware');
+const { testConnection } = require('./config/db');
+
+const app = express();
+
+// Middleware
+app.use(express.json());
+
+// Routes
+app.use(healthRoutes);
+
+// Handle undefined routes
+app.use((req, res, next) => {
+    const error = new Error(`Route not found: ${req.originalUrl}`);
+    error.statusCode = 404;
+    next(error);
+});
+
+// Error handling
+app.use(errorMiddleware);
+
+// Start server
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+    testConnection();
+});
