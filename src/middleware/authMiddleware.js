@@ -1,3 +1,4 @@
+
 const jwt = require('jsonwebtoken');
 
 const authMiddleware = (req, res, next) => {
@@ -13,12 +14,23 @@ const authMiddleware = (req, res, next) => {
 
     const token = authHeader.split(' ')[1];
 
+    // Check JWT secret
+    if (!process.env.JWT_SECRET) {
+        const error = new Error('JWT_SECRET is not configured.');
+        error.statusCode = 500;
+        return next(error);
+    }
+
     try {
         // Verify JWT token
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-        // Store user information in request
-        req.user = decoded;
+        // Store authenticated user information
+        req.user = {
+            userId: decoded.userId,
+            businessId: decoded.businessId,
+            role: decoded.role
+        };
 
         next();
 

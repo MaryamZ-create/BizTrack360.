@@ -1,7 +1,12 @@
+
 require('dotenv').config();
 
 const express = require('express');
+
 const healthRoutes = require('./routes/healthRoutes');
+const authRoutes = require('./routes/authRoutes');
+const protectedRoutes = require('./routes/protectedRoutes');
+
 const errorMiddleware = require('./middleware/errorMiddleware');
 const { testConnection } = require('./config/db');
 
@@ -12,6 +17,8 @@ app.use(express.json());
 
 // Routes
 app.use(healthRoutes);
+app.use(authRoutes);
+app.use(protectedRoutes);
 
 // Handle undefined routes
 app.use((req, res, next) => {
