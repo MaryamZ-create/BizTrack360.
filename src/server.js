@@ -6,6 +6,7 @@ const express = require('express');
 const healthRoutes = require('./routes/healthRoutes');
 const authRoutes = require('./routes/authRoutes');
 const protectedRoutes = require('./routes/protectedRoutes');
+const taskRoutes = require('./routes/taskRoutes');
 
 const errorMiddleware = require('./middleware/errorMiddleware');
 const { testConnection } = require('./config/db');
@@ -19,6 +20,7 @@ app.use(express.json());
 app.use(healthRoutes);
 app.use(authRoutes);
 app.use(protectedRoutes);
+app.use('/api/tasks', taskRoutes);
 
 // Handle undefined routes
 app.use((req, res, next) => {
