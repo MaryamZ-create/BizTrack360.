@@ -23,6 +23,13 @@ const allowedUpdateFields = [
     'assigned_to_user_id'
 ];
 
+// Create task errors with HTTP status codes
+const createTaskError = (message, statusCode = 400) => {
+    const error = new Error(message);
+    error.statusCode = statusCode;
+    return error;
+};
+
 // Validate date format
 const isValidDate = (date) => {
     return typeof date === 'string' &&
@@ -111,13 +118,13 @@ const canManageTasks = (role) => {
 const createTask = async (taskData, user) => {
 
     if (!canManageTasks(user.role)) {
-        throw new Error('You are not authorized to create tasks.');
+        throw createTaskError('You are not authorized to create tasks.', 403);
     }
 
     const validationError = validateTaskData(taskData);
 
     if (validationError) {
-        throw new Error(validationError);
+        throw createTaskError(validationError);
     }
 
     if (taskData.assigned_to_user_id !== undefined &&
@@ -129,7 +136,7 @@ const createTask = async (taskData, user) => {
         );
 
         if (!employee) {
-            throw new Error('Assigned employee not found or inactive.');
+            throw createTaskError('Assigned employee not found or inactive.');
         }
     }
 
@@ -164,7 +171,7 @@ const getTasks = async (user, filters = {}) => {
         );
     }
 
-    throw new Error('You are not authorized to view tasks.');
+    throw createTaskError('You are not authorized to view tasks.', 403);
 };
 
 // Get task details
@@ -183,11 +190,11 @@ const getTaskById = async (taskId, user) => {
         user.role === 'employee' &&
         Number(task.assigned_to_user_id) !== Number(user.userId)
     ) {
-        throw new Error('You are not authorized to access this task.');
+        throw createTaskError('You are not authorized to access this task.', 403);
     }
 
     if (!canManageTasks(user.role) && user.role !== 'employee') {
-        throw new Error('You are not authorized to view this task.');
+        throw createTaskError('You are not authorized to view this task.', 403);
     }
 
     return task;
@@ -206,7 +213,7 @@ const updateTask = async (taskId, updateData, user) => {
     }
 
     if (!canManageTasks(user.role) && user.role !== 'employee') {
-        throw new Error('You are not authorized to update tasks.');
+        throw createTaskError('You are not authorized to update tasks.', 403);
     }
 
     const isEmployee = user.role === 'employee';
@@ -215,7 +222,7 @@ const updateTask = async (taskId, updateData, user) => {
         isEmployee &&
         Number(task.assigned_to_user_id) !== Number(user.userId)
     ) {
-        throw new Error('You can only update your assigned tasks.');
+        throw createTaskError('You can only update your assigned tasks.', 403);
     }
 
     if (isEmployee) {
@@ -226,7 +233,10 @@ const updateTask = async (taskId, updateData, user) => {
         );
 
         if (invalidFields.length > 0) {
-            throw new Error('Employees can only update task status and progress.');
+            throw createTaskError(
+                'Employees can only update task status and progress.',
+                403
+            );
         }
     }
 
@@ -235,13 +245,13 @@ const updateTask = async (taskId, updateData, user) => {
     );
 
     if (invalidFields.length > 0) {
-        throw new Error(`Invalid task fields: ${invalidFields.join(', ')}`);
+        throw createTaskError(`Invalid task fields: ${invalidFields.join(', ')}`);
     }
 
     const validationError = validateTaskData(updateData, true);
 
     if (validationError) {
-        throw new Error(validationError);
+        throw createTaskError(validationError);
     }
 
     // Validate assignment if it is being changed
@@ -255,7 +265,7 @@ const updateTask = async (taskId, updateData, user) => {
         );
 
         if (!employee) {
-            throw new Error('Assigned employee not found or inactive.');
+            throw createTaskError('Assigned employee not found or inactive.');
         }
     }
 
@@ -269,7 +279,7 @@ const updateTask = async (taskId, updateData, user) => {
         : task.due_date;
 
     if (startDate && dueDate && dueDate < startDate) {
-        throw new Error('Due date cannot be earlier than start date.');
+        throw createTaskError('Due date cannot be earlier than start date.');
     }
 
     return taskRepository.updateTask(
