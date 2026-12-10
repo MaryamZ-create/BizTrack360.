@@ -177,7 +177,9 @@ function TasksPage() {
   ])
 
   const [showForm, setShowForm] = useState(false)
-
+  const [searchTerm, setSearchTerm] = useState('')
+  const [statusFilter, setStatusFilter] = useState('all')
+  const [formError, setFormError] = useState('')
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -189,14 +191,27 @@ function TasksPage() {
 
   function handleAddTask(event) {
     event.preventDefault()
+    setFormError('')
+
+    if (!formData.title.trim()) {
+      setFormError('Please enter a task title.')
+      return
+    }
+
+    if (!formData.assigned_to_user_id || Number(formData.assigned_to_user_id) < 1) {
+      setFormError('Please enter a valid employee ID.')
+      return
+    }
 
     if (formData.start_date > formData.due_date) {
-      alert('Due date must be after the start date.')
+      setFormError('Due date must be on or after the start date.')
       return
     }
 
     const newTask = {
       ...formData,
+      title: formData.title.trim(),
+      description: formData.description.trim(),
       task_id: Date.now(),
       assigned_to_user_id: Number(formData.assigned_to_user_id),
       status: 'pending',
@@ -204,7 +219,6 @@ function TasksPage() {
     }
 
     setTasks((previous) => [...previous, newTask])
-
     setFormData({
       title: '',
       description: '',
@@ -213,8 +227,9 @@ function TasksPage() {
       start_date: '',
       due_date: '',
     })
-
     setShowForm(false)
+    setSearchTerm('')
+    setStatusFilter('all')
   }
 
   function updateStatus(taskId, newStatus) {
@@ -236,9 +251,34 @@ function TasksPage() {
     )
   }
 
+  function updateProgress(taskId, newProgress) {
+    const progress = Number(newProgress)
+    const updatedStatus =
+      progress === 100 ? 'completed' : progress === 0 ? 'pending' : 'in_progress'
+
+    setTasks((previous) =>
+      previous.map((task) =>
+        task.task_id === taskId
+          ? { ...task, progress_percent: progress, status: updatedStatus }
+          : task
+      )
+    )
+  }
+
   const completed = tasks.filter((task) => task.status === 'completed').length
   const inProgress = tasks.filter((task) => task.status === 'in_progress').length
   const pending = tasks.filter((task) => task.status === 'pending').length
+  const cancelled = tasks.filter((task) => task.status === 'cancelled').length
+
+  const filteredTasks = tasks.filter((task) => {
+    const search = searchTerm.trim().toLowerCase()
+    const matchesSearch =
+      task.title.toLowerCase().includes(search) ||
+      task.description.toLowerCase().includes(search) ||
+      String(task.assigned_to_user_id).includes(search)
+    const matchesStatus = statusFilter === 'all' || task.status === statusFilter
+    return matchesSearch && matchesStatus
+  })
 
   return (
     <section className="tasks-page">
@@ -248,7 +288,10 @@ function TasksPage() {
         action={
           <button
             className="primary-button"
-            onClick={() => setShowForm((previous) => !previous)}
+            onClick={() => {
+              setShowForm((previous) => !previous)
+              setFormError('')
+            }}
           >
             {showForm ? 'Cancel' : '+ Add Task'}
           </button>
@@ -258,7 +301,7 @@ function TasksPage() {
       <div className="task-stats">
         <MetricCard icon="✓" label="Total Tasks" value={tasks.length} note="All assigned tasks" color="purple" />
         <MetricCard icon="◷" label="In Progress" value={inProgress} note="Currently being worked on" color="blue" />
-        <MetricCard icon="★" label="Completed" value={completed} note={`${pending} tasks still pending`} color="green" />
+        <MetricCard icon="★" label="Completed" value={completed} note={`${pending} pending · ${cancelled} cancelled`} color="green" />
       </div>
 
       {showForm && (
@@ -308,6 +351,7 @@ function TasksPage() {
                 id="assigned-user"
                 type="number"
                 min="1"
+                step="1"
                 placeholder="Enter employee ID"
                 value={formData.assigned_to_user_id}
                 onChange={(event) => setFormData({ ...formData, assigned_to_user_id: event.target.value })}
@@ -331,6 +375,7 @@ function TasksPage() {
               <input
                 id="due-date"
                 type="date"
+                min={formData.start_date || undefined}
                 value={formData.due_date}
                 onChange={(event) => setFormData({ ...formData, due_date: event.target.value })}
                 required
@@ -338,6 +383,7 @@ function TasksPage() {
             </div>
           </div>
 
+          {formError && <p className="form-error">{formError}</p>}
           <button type="submit" className="primary-button">Save Task</button>
         </form>
       )}
@@ -346,61 +392,115 @@ function TasksPage() {
         <div className="card-heading">
           <div>
             <h3>All Tasks</h3>
-            <p>Monitor assignments and update their status.</p>
+            <p>Search tasks, filter by status and update their progress.</p>
           </div>
-          <span className="small-tag">{tasks.length} TASKS</span>
+          <span className="small-tag">{filteredTasks.length} OF {tasks.length} TASKS</span>
+        </div>
+
+        <div
+          className="task-toolbar"
+          style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '20px' }}
+        >
+          <div style={{ flex: '1 1 220px' }}>
+            <label htmlFor="task-search">Search tasks</label>
+            <input
+              id="task-search"
+              type="search"
+              placeholder="Search title, description or employee ID"
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+              style={{ width: '100%' }}
+            />
+          </div>
+          <div style={{ flex: '0 1 200px' }}>
+            <label htmlFor="task-filter">Filter by status</label>
+            <select
+              id="task-filter"
+              value={statusFilter}
+              onChange={(event) => setStatusFilter(event.target.value)}
+              style={{ width: '100%' }}
+            >
+              <option value="all">All statuses</option>
+              <option value="pending">Pending</option>
+              <option value="in_progress">In Progress</option>
+              <option value="completed">Completed</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
         </div>
 
         <div className="task-list">
-          {tasks.map((task) => (
-            <article className="task-item" key={task.task_id}>
-              <div className="task-details">
-                <div className="task-title-row">
-                  <h4>{task.title}</h4>
-                  <span className={`priority-badge ${task.priority}`}>
-                    {task.priority}
-                  </span>
+          {filteredTasks.length > 0 ? (
+            filteredTasks.map((task) => (
+              <article className="task-item" key={task.task_id}>
+                <div className="task-details">
+                  <div className="task-title-row">
+                    <h4>{task.title}</h4>
+                    <span className={`priority-badge ${task.priority}`}>
+                      {task.priority}
+                    </span>
+                  </div>
+
+                  <p>{task.description || 'No description provided.'}</p>
+
+                  <div className="task-meta">
+                    <span>Employee #{task.assigned_to_user_id}</span>
+                    <span>Start: {task.start_date}</span>
+                    <span>Due: {task.due_date}</span>
+                  </div>
+
+                  <div className="progress-heading">
+                    <span>Progress</span>
+                    <strong>{task.progress_percent}%</strong>
+                  </div>
+
+                  <div className="progress-track">
+                    <div
+                      className="progress-fill"
+                      style={{ width: `${task.progress_percent}%` }}
+                    />
+                  </div>
+
+                  <label className="task-status-control" style={{ marginTop: '12px' }}>
+                    Update progress
+                    <select
+                      value={task.progress_percent}
+                      onChange={(event) => updateProgress(task.task_id, event.target.value)}
+                    >
+                      <option value="0">0%</option>
+                      <option value="25">25%</option>
+                      <option value="50">50%</option>
+                      <option value="75">75%</option>
+                      <option value="100">100%</option>
+                    </select>
+                  </label>
                 </div>
 
-                <p>{task.description || 'No description provided.'}</p>
-
-                <div className="task-meta">
-                  <span>Employee #{task.assigned_to_user_id}</span>
-                  <span>Due: {task.due_date}</span>
-                </div>
-
-                <div className="progress-heading">
-                  <span>Progress</span>
-                  <strong>{task.progress_percent}%</strong>
-                </div>
-
-                <div className="progress-track">
-                  <div
-                    className="progress-fill"
-                    style={{ width: `${task.progress_percent}%` }}
-                  />
-                </div>
-              </div>
-
-              <label className="task-status-control">
-                Status
-                <select
-                  value={task.status}
-                  onChange={(event) => updateStatus(task.task_id, event.target.value)}
-                >
-                  <option value="pending">Pending</option>
-                  <option value="in_progress">In Progress</option>
-                  <option value="completed">Completed</option>
-                  <option value="cancelled">Cancelled</option>
-                </select>
-              </label>
-            </article>
-          ))}
+                <label className="task-status-control">
+                  Status
+                  <select
+                    value={task.status}
+                    onChange={(event) => updateStatus(task.task_id, event.target.value)}
+                  >
+                    <option value="pending">Pending</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                  </select>
+                </label>
+              </article>
+            ))
+          ) : (
+            <div className="empty-state" style={{ padding: '28px 12px', textAlign: 'center' }}>
+              <h4>No tasks found</h4>
+              <p>Try a different search term or status filter.</p>
+            </div>
+          )}
         </div>
       </section>
 
       <p className="demo-notice">
-        Frontend demonstration only. Tasks are temporary sample data.
+        Frontend demonstration only. Tasks are temporary sample data and are not saved to the backend.
       </p>
     </section>
   )
