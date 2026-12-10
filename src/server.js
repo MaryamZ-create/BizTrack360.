@@ -8,9 +8,12 @@ const authRoutes = require('./routes/authRoutes');
 const protectedRoutes = require('./routes/protectedRoutes');
 const taskRoutes = require('./routes/taskRoutes');
 const meetingRoutes = require('./routes/meetingRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
 
 const errorMiddleware = require('./middleware/errorMiddleware');
 const { testConnection } = require('./config/db');
+
+console.log('NOTIFICATION ROUTES LOADED');
 
 const app = express();
 
@@ -21,8 +24,12 @@ app.use(express.json());
 app.use(healthRoutes);
 app.use(authRoutes);
 app.use(protectedRoutes);
+
 app.use('/api/tasks', taskRoutes);
 app.use('/api/meetings', meetingRoutes);
+
+app.use('/api/notifications', notificationRoutes);
+console.log('NOTIFICATION ROUTE MOUNTED');
 
 // Handle undefined routes
 app.use((req, res, next) => {
