@@ -1,26 +1,51 @@
-# BizTrack360 — Requirement Traceability Matrix (Preliminary)
+# BizTrack360 — Requirement Traceability Matrix
 
-This matrix maps stated project requirements to draft test cases. Requirement identifiers are assigned for documentation convenience and should be aligned with the team's official SRS identifiers if available.
+This matrix maps BizTrack360 project requirements to the test cases executed during backend and database testing.
 
-| Requirement ID | Requirement summary | Related module | Draft test IDs | Verification method | Current status |
-|---|---|---|---|---|---|
-| REQ-01 | System provides secure authentication and authorization | Authentication / all modules | Add auth cases after login flow confirmed; KPI-004, RPT-004, FIN-004, DOC-004 | Functional and security checks | Pending implementation details |
-| REQ-02 | System supports role-based access for defined user roles | All modules | KPI-004, RPT-004, FIN-004, DOC-004 | Role-based functional checks | Pending permission matrix |
-| REQ-03 | Users can create, assign, and track tasks | Task Management | To be added after task UI/API is reviewed | Functional and integration checks | Not covered in this module-focused draft |
-| REQ-04 | System supports KPI/performance evaluation | KPI/Performance | KPI-001 to KPI-005 | Functional, calculation, authorization | Formula and data source pending |
-| REQ-05 | System supports income and expense monitoring | Finance | FIN-001 to FIN-004 | Functional, validation, calculation | Rules/schema pending |
-| REQ-06 | System supports document storage, sharing, and retrieval | Documents | DOC-001 to DOC-004 | Functional, integration, access control | File rules/permissions pending |
-| REQ-07 | System supports meetings | Meetings | To be added after module review | Functional | Pending |
-| REQ-08 | System supports notifications | Notifications | To be added after module review | Functional/integration | Pending |
-| REQ-09 | System records user activity | Activity Log | To be added after module review | Functional/integration | Pending |
-| REQ-10 | System provides dashboards and reports | Dashboard/Reporting | RPT-001 to RPT-004; INT-001 | Functional, data consistency | Report rules pending |
-| NFR-01 | System should be reliable and maintainable | System-wide | Regression and error-handling cases to be added | System/regression | Planned |
-| NFR-02 | System should provide appropriate security | System-wide | REQ-01/02 cases; further security cases after design review | Basic security checks | Planned |
-| NFR-03 | System should be user-friendly | Frontend | Usability checks after UI is available | User acceptance/usability | Planned |
-| NFR-04 | System should support expected scalability | System-wide | Performance/load testing only if requirements and environment are provided | Performance testing | Not scheduled |
+**Status values:** Verified (Tested) / Partially Verified / Pending
 
-## Traceability notes
-- This is a preliminary matrix based on the project scope currently available.
-- Confirm exact wording and IDs against the approved SRS.
-- A requirement is not considered verified merely because a test case has been drafted.
-- Update status only after implementation review and test execution.
+| Requirement ID | Requirement Summary                                      | Related Module                  | Related Test IDs                                                             | Verification Method                                      | Current Status     |
+| -------------- | -------------------------------------------------------- | ------------------------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------ |
+| REQ-01         | System provides secure authentication and authorization  | Authentication                  | AUTH-001 to AUTH-012                                                         | Login and authentication checks                          | Verified (Tested)  |
+| REQ-02         | System supports role-based access for defined user roles | Authentication, Tasks, Meetings | AUTH-007 to AUTH-012, TASK-002, TASK-004, MEET-002, MEET-004 to MEET-007     | Role-based access checks                                 | Partially Verified |
+| REQ-03         | Users can create, assign, and track tasks                | Task Management                 | TASK-001 to TASK-004                                                         | API functional and permission checks                     | Partially Verified |
+| REQ-04         | System supports KPI and performance evaluation           | KPI/Performance                 | KPI-001 to KPI-005                                                           | Functional and calculation testing                       | Pending            |
+| REQ-05         | System supports income and expense monitoring            | Finance                         | DB-002, DB-003                                                               | Database validation and constraint testing               | Partially Verified |
+| REQ-06         | System supports document storage, sharing, and retrieval | Documents                       | DOC-001 to DOC-004                                                           | Functional and access-control testing                    | Pending            |
+| REQ-07         | System supports meetings                                 | Meetings                        | MEET-001 to MEET-007, DB-005                                                 | API functional, permission and database validation       | Partially Verified |
+| REQ-08         | System supports notifications                            | Notifications                   | NOTIF-001 to NOTIF-008                                                       | API functional, error-handling and authentication checks | Partially Verified |
+| REQ-09         | System records user activity                             | Activity Log                    | Pending                                                                      | Functional and integration testing                       | Pending            |
+| REQ-10         | System provides dashboards and reports                   | Dashboard/Reporting             | RPT-001 to RPT-004, INT-001                                                  | Functional and data consistency testing                  | Pending            |
+| NFR-01         | System should be reliable and maintainable               | System-wide                     | NOTIF-003, NOTIF-005                                                         | Error-handling and response validation                   | Partially Verified |
+| NFR-02         | System should provide appropriate security               | System-wide                     | AUTH-001 to AUTH-012, TASK-002, MEET-004 to MEET-007, NOTIF-006 to NOTIF-008 | Authentication and authorization checks                  | Partially Verified |
+| NFR-03         | System should be user-friendly                           | Frontend                        | Pending                                                                      | Usability and user acceptance testing                    | Pending            |
+| NFR-04         | System should support expected scalability               | System-wide                     | Pending                                                                      | Performance and load testing                             | Pending            |
+
+## Database Constraint Traceability
+
+| Database Test ID | Requirement Area | Verification                                       |
+| ---------------- | ---------------- | -------------------------------------------------- |
+| DB-001           | Task Management  | Task progress cannot exceed 100                    |
+| DB-002           | Finance          | Negative financial amounts are rejected            |
+| DB-003           | Finance/Business | Invalid business references are rejected           |
+| DB-004           | User Management  | Duplicate user emails are rejected                 |
+| DB-005           | Meetings         | Meeting end date cannot be earlier than start date |
+
+## Traceability Notes
+
+- This matrix is based on the currently available project requirements and executed tests.
+- Requirement IDs are documentation identifiers and should be aligned with the approved SRS.
+- Partially Verified means only selected functionality has been tested, not the entire requirement.
+- Pending requirements have not yet been verified through execution.
+- Database constraint tests verify database-level rules, not complete frontend or business workflows.
+- Further testing is required for KPI, Reporting, Finance workflows, Document Management, Activity Logs and Integration.
+
+## Execution Summary
+
+- Authentication and Authorization: 12 tests passed.
+- Task API: 4 tests passed.
+- Meeting API: 7 tests passed.
+- Notification API: 8 tests passed.
+- Database Constraints: 5 tests passed.
+
+**Total: 36 executed tests passed.**

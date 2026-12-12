@@ -5,10 +5,12 @@
 **Project repository:** https://github.com/MaryamZ-create/BizTrack360  
 **Working branch:** `testing-docs`  
 **Reporting period:** Week 1  
-**Status:** Planning and preparation
+**Status:** Testing and documentation in progress
 
 ## 1. Project overview
+
 BizTrack360 is a web-based business management system intended to centralize business operations. The project uses a three-tier architecture:
+
 - Frontend: React.js
 - Backend: Node.js and Express.js
 - Database: MySQL
@@ -16,71 +18,124 @@ BizTrack360 is a web-based business management system intended to centralize bus
 The planned system supports role-based access for Administrator, Business Owner, Manager, Employee, and Investor.
 
 ## 2. Week 1 objectives
-1. Review the project repository structure and the available requirements/design documentation.
-2. Establish the testing scope and a preliminary software test plan.
-3. Prepare test-case formats and initial functional scenarios.
-4. Create a preliminary requirements traceability matrix.
-5. Identify testing environment needs, dependencies, and required team coordination.
-6. Identify details that must be confirmed before KPI, finance, document, and reporting tests can be executed.
+
+1. Review the project repository structure and available requirements/design documentation.
+2. Establish the testing scope and prepare a software test plan.
+3. Prepare test cases and functional test scenarios.
+4. Create a requirements traceability matrix.
+5. Configure the backend and database testing environment.
+6. Execute available backend API and database tests.
+7. Record actual results, identify defects, and update testing documentation.
 
 ## 3. Assigned responsibilities
+
 - Contribute to KPI/Performance and Reporting modules.
 - Support Finance and Document modules.
-- Prepare functional and integration test documentation.
-- Record actual test results and defects when an executable build and test data are available.
+- Prepare functional and integration testing documentation.
+- Execute available backend and database tests.
+- Record test results and document identified defects and fixes.
 
-## 4. Work prepared in Week 1
-- Defined the preliminary testing scope from the project requirements.
-- Prepared a test plan covering functional, integration, system, regression, user-acceptance, and basic security checks.
-- Drafted positive and negative test scenarios for the relevant modules.
-- Created a preliminary requirements-to-test traceability matrix.
-- Listed environment information and dependencies that must be confirmed.
-- Prepared a standard bug-report template and evidence-handling guidance.
+## 4. Work completed in Week 1
 
-## 5. Initial module testing focus
+The following testing and documentation activities were completed:
 
-| Module | Initial verification focus |
-|---|---|
-| KPI/Performance | KPI creation/configuration, data source, calculation rules, score storage, display and access control |
-| Reporting | Report generation, correctness of displayed data, filters/date ranges, role-based visibility |
-| Finance (support) | Income/expense entry, validation, calculated profit if supported, date and access restrictions |
-| Documents (support) | Upload validation, metadata, retrieval, permissions, unsupported file handling |
+- Reviewed the project repository and its backend structure.
+- Prepared the Software Test Plan.
+- Prepared test cases for the relevant system modules.
+- Created the Requirement Traceability Matrix.
+- Prepared the Test Environment document.
+- Prepared a Bug Report Template.
+- Configured and checked the backend testing environment.
+- Verified the backend health endpoint.
+- Executed authentication and role-based authorization tests.
+- Executed Task, Meeting, and Notification API tests.
+- Executed database constraint and validation tests.
+- Recorded actual test results in the test documentation.
+- Identified and corrected a notification not-found error that initially returned HTTP 500 instead of HTTP 404.
+- Retested the corrected notification behavior successfully.
 
-## 6. Team coordination required
+## 5. Testing execution summary
 
-| Team member / area | Information required |
-|---|---|
-| Maryam — Backend | API endpoints, HTTP methods, request/response examples, authentication, validation and error responses |
-| Javeria — Frontend | Relevant pages/forms, navigation flow, field validation, loading/error/success states |
-| Aqdas — Database | Current ERD/schema, table and column names, keys, constraints, relationships and sample/test data process |
+A total of **36 tests passed** across the tested backend and database areas.
 
-The above information is required to convert preliminary scenarios into executable tests.
+| Testing area                        | Tests passed | Result   |
+| ----------------------------------- | -----------: | -------- |
+| Authentication and Authorization    |           12 | PASS     |
+| Task API                            |            4 | PASS     |
+| Meeting API                         |            7 | PASS     |
+| Notification API                    |            8 | PASS     |
+| Database validation and constraints |            5 | PASS     |
+| **Total**                           |       **36** | **PASS** |
 
-## 7. Current status and limitations
-**Status: Prepared / Pending team confirmation.**
+### Key verification results
 
-The application has not been reported as executed or tested in this Week 1 report. Therefore:
-- Test cases are drafts and have not been executed.
-- Actual results are recorded as `Not Run`.
-- Pass/fail counts and defect counts are not available.
-- Response-time and performance claims are not measured.
-- Database field names, API behavior, KPI formula, and report calculations must be verified against the current implementation.
+- Invalid login requests were rejected with appropriate HTTP status codes.
+- Valid admin and employee login requests were successful.
+- Protected endpoints rejected unauthenticated requests.
+- Employee access to restricted administrative and modification operations was denied.
+- Task and Meeting APIs returned expected results for the tested scenarios.
+- Notification endpoints were checked for retrieval, unread count, read operations, deletion, and authentication.
+- Database constraints rejected invalid task progress, negative financial amounts, invalid foreign keys, duplicate email addresses, and invalid meeting dates.
+- The notification not-found error was corrected and successfully retested.
 
-Any previous report statements claiming completed testing or measured performance should be supported by test evidence before being presented as verified results.
+## 6. Initial module testing focus
 
-## 8. Risks and dependencies
-1. KPI calculations cannot be validated until the approved formula and source data are confirmed.
-2. API tests depend on stable backend endpoints and authentication details.
-3. Database validation depends on the current schema and constraints.
-4. UI functional tests depend on accessible frontend pages and test accounts for relevant roles.
-5. Integration testing depends on compatible frontend, backend, and database versions.
+| Module              | Verification focus                                                             | Current status   |
+| ------------------- | ------------------------------------------------------------------------------ | ---------------- |
+| KPI/Performance     | KPI creation, calculation rules, data source, score storage and access control | Pending          |
+| Reporting           | Report generation, data correctness, filters and role-based visibility         | Pending          |
+| Finance (support)   | Financial entry validation and database constraints                            | Partially tested |
+| Documents (support) | Upload validation, metadata, retrieval and permissions                         | Pending          |
+| Tasks               | API access, retrieval and employee permission restrictions                     | Tested           |
+| Meetings            | API access, participant permissions and modification restrictions              | Tested           |
+| Notifications       | Retrieval, unread count, read operations, deletion and authentication          | Tested           |
+| Authentication      | Login validation, protected routes and role-based access                       | Tested           |
 
-## 9. Planned next steps
-- Obtain current API documentation/examples from the backend developer.
-- Obtain current UI flow and field-validation details from the frontend developer.
-- Obtain the latest schema/ERD and approved test data from the database developer.
-- Confirm KPI formula, reporting rules, supported filters, and role permissions.
-- Execute test cases when a stable build is available and record evidence, actual results, and defects.
+## 7. Team coordination required
 
-## 10. Week 1 conclusion
-The Week 1 deliverable establishes a structured testing and documentation baseline for BizTrack360. Execution and verification will follow once the required build, APIs, database schema, and test accounts are available.
+| Team member / area | Information required                                                                       |
+| ------------------ | ------------------------------------------------------------------------------------------ |
+| Maryam — Backend   | API endpoints, request/response examples, authentication, validation and error responses   |
+| Javeria — Frontend | Relevant pages/forms, navigation flow, field validation and UI states                      |
+| Aqdas — Database   | Current ERD/schema, table and column names, keys, constraints, relationships and test data |
+
+Further coordination is required to complete KPI, Reporting, Document, frontend, and end-to-end integration testing.
+
+## 8. Current status and limitations
+
+**Status: Backend and database testing executed; remaining module testing pending.**
+
+- 36 backend and database tests have passed.
+- The notification not-found error was fixed and retested.
+- KPI calculation and performance results have not yet been verified.
+- Reporting and Document module functionality has not yet been executed.
+- Frontend UI and complete end-to-end workflows remain untested.
+- Performance and response-time benchmarks have not been measured.
+- Finance testing is limited to the database validation scenarios listed in the test record.
+
+The completed tests should not be interpreted as verification of every project requirement.
+
+## 9. Risks and dependencies
+
+1. KPI calculations require confirmation of approved formulas and source data.
+2. Reporting tests require confirmed report rules, filters, and expected results.
+3. Document tests require working upload and retrieval functionality.
+4. Frontend testing requires accessible pages and test accounts for relevant roles.
+5. Integration testing requires compatible frontend, backend, and database versions.
+6. Additional role-based tests may be needed for Business Owner and Investor accounts.
+
+## 10. Planned next steps
+
+- Confirm KPI formulas, source data, and role permissions.
+- Obtain reporting requirements and expected report calculations.
+- Execute Document module tests when its functionality is available.
+- Test frontend forms, validation, and user workflows.
+- Perform integration testing across frontend, backend, and database.
+- Update test cases and the traceability matrix as additional tests are executed.
+- Record any newly identified defects and their retest results.
+
+## 11. Week 1 conclusion
+
+Week 1 established the testing and documentation baseline for BizTrack360 and progressed into actual backend and database verification. A total of 36 tests passed across authentication, authorization, Task API, Meeting API, Notification API, and database validation.
+
+One notification error was identified, corrected, and successfully retested. KPI, Reporting, Document, frontend, and broader integration testing remain pending. The testing documentation has been updated to distinguish completed verification from work that still requires execution.
