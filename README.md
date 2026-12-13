@@ -1,4 +1,3 @@
-
 # BizTrack360 – Business Management Platform
 
 BizTrack360 is a web-based business management platform designed to centralize organizational activities. It provides task allocation, meeting management, notifications, activity logging, KPI monitoring, financial record management, and document management.
@@ -51,14 +50,22 @@ BizTrack360/
 
 ## Installation and Setup
 
-### 1. Clone the Repository
+### 1. Clone the Backend Branch
 
 ```bash
-git clone https://github.com/MaryamZ-create/BizTrack360.git
+git clone --branch backend --single-branch https://github.com/MaryamZ-create/BizTrack360.git
 cd BizTrack360
 ```
 
 ### 2. Install Dependencies
+
+On Windows PowerShell:
+
+```powershell
+npm.cmd install
+```
+
+On other terminals:
 
 ```bash
 npm install
@@ -107,6 +114,14 @@ Generate a strong random JWT secret. Keep `.env` private and never commit it to 
 For multiple frontend origins, separate the URLs with commas.
 
 ### 5. Start the Backend Server
+
+On Windows PowerShell:
+
+```powershell
+npm.cmd start
+```
+
+On other terminals:
 
 ```bash
 npm start
@@ -203,7 +218,7 @@ Only administrators can access activity log endpoints.
 | GET | `/api/kpis/:id` | Retrieve a specific KPI |
 | PATCH | `/api/kpis/:id` | Update a KPI |
 
-Managers and authorized roles can manage KPI records according to their permissions.
+Administrators, business owners, and managers can manage KPI records according to their permissions. Employees and investors have restricted viewing access.
 
 ### Financial Records
 
@@ -215,7 +230,7 @@ Managers and authorized roles can manage KPI records according to their permissi
 | PATCH | `/api/financial-records/:id` | Update a financial record |
 | DELETE | `/api/financial-records/:id` | Delete a financial record |
 
-Managers can manage financial records. Investors have view-only access.
+Administrators, business owners, and managers can manage financial records. Investors have view-only access.
 
 ### Document Management
 
@@ -350,6 +365,8 @@ Common HTTP status codes:
 ## Repository
 
 GitHub: https://github.com/MaryamZ-create/BizTrack360
+
+The backend development branch is `backend`.
 
 ## License
 
