@@ -1,7 +1,7 @@
 
 # BizTrack360 – Business Management Platform
 
-BizTrack360 is a web-based business management platform designed to centralize organizational activities. It provides task allocation, meeting management, notifications, activity logging, stakeholder management, KPI monitoring, financial overview, and document management.
+BizTrack360 is a web-based business management platform designed to centralize organizational activities. It provides task allocation, meeting management, notifications, activity logging, KPI monitoring, financial record management, and document management.
 
 ## Project Overview
 
@@ -9,13 +9,15 @@ The backend provides RESTful APIs using Node.js, Express.js, and MySQL. It follo
 
 ## Technology Stack
 
-- **Runtime:** Node.js
-- **Backend Framework:** Express.js
-- **Database:** MySQL
-- **Database Driver:** mysql2
-- **Authentication:** JSON Web Tokens (JWT)
-- **Password Hashing:** bcryptjs
-- **Environment Configuration:** dotenv
+- Runtime: Node.js
+- Backend Framework: Express.js
+- Database: MySQL
+- Database Driver: mysql2
+- Authentication: JSON Web Tokens (JWT)
+- Password Hashing: bcryptjs
+- Environment Configuration: dotenv
+- Cross-Origin Resource Sharing: cors
+- File Upload Handling: multer
 
 ## Project Structure
 
@@ -34,6 +36,7 @@ BizTrack360/
 │   ├── routes/
 │   ├── services/
 │   └── server.js
+├── uploads/
 ├── .env.example
 ├── .gitignore
 ├── package.json
@@ -41,8 +44,6 @@ BizTrack360/
 ```
 
 ## Prerequisites
-
-Install the following before running the backend:
 
 - Node.js and npm
 - MySQL Server
@@ -65,19 +66,14 @@ npm install
 
 ### 3. Create the Database
 
-Open MySQL and execute:
+Create the database:
 
 ```sql
 CREATE DATABASE biztrack360;
-```
-
-Select the database:
-
-```sql
 USE biztrack360;
 ```
 
-Import the database schema and seed data from the project root:
+Import the schema and seed data:
 
 ```bash
 mysql -u YOUR_DB_USER -p biztrack360 < database/schema.sql
@@ -90,7 +86,7 @@ Replace `YOUR_DB_USER` with your configured MySQL username.
 
 Create a `.env` file in the project root using `.env.example` as a reference.
 
-Configure the following variables:
+Configure these variables:
 
 ```env
 PORT=5000
@@ -101,10 +97,14 @@ DB_USER=your_mysql_username
 DB_PASSWORD=your_mysql_password
 DB_NAME=biztrack360
 
-JWT_SECRET=your_secure_jwt_secret
+JWT_SECRET=your_strong_random_secret
+
+FRONTEND_ORIGINS=http://localhost:5173
 ```
 
-Use your local database credentials. Keep `.env` private and never commit passwords or secrets to GitHub.
+Generate a strong random JWT secret. Keep `.env` private and never commit it to GitHub.
+
+For multiple frontend origins, separate the URLs with commas.
 
 ### 5. Start the Backend Server
 
@@ -118,9 +118,21 @@ The backend runs at:
 http://localhost:5000
 ```
 
+The frontend development origin is:
+
+```text
+http://localhost:5173
+```
+
+The backend verifies the database connection before starting the server.
+
 ## API Documentation
 
-All endpoints use JSON request and response bodies unless otherwise specified.
+All endpoints require authentication unless stated otherwise. Protected requests must include:
+
+```text
+Authorization: Bearer YOUR_JWT_TOKEN
+```
 
 ### Health Check
 
@@ -143,8 +155,6 @@ All endpoints use JSON request and response bodies unless otherwise specified.
 
 ### Task Management
 
-All task endpoints require authentication.
-
 | Method | Endpoint | Description |
 |---|---|---|
 | POST | `/api/tasks` | Create a task |
@@ -153,8 +163,6 @@ All task endpoints require authentication.
 | PATCH | `/api/tasks/:id` | Update a task |
 
 ### Meeting Management
-
-All meeting endpoints require authentication.
 
 | Method | Endpoint | Description |
 |---|---|---|
@@ -168,8 +176,6 @@ All meeting endpoints require authentication.
 
 ### Notifications
 
-All notification endpoints require authentication.
-
 | Method | Endpoint | Description |
 |---|---|---|
 | GET | `/api/notifications` | Retrieve notifications |
@@ -181,26 +187,64 @@ All notification endpoints require authentication.
 
 ### Activity Logs
 
-Activity log endpoints require authentication and administrator authorization.
-
 | Method | Endpoint | Description |
 |---|---|---|
 | GET | `/api/activity-logs` | Retrieve activity logs |
 | GET | `/api/activity-logs/:id` | Retrieve a specific activity log |
 
+Only administrators can access activity log endpoints.
+
+### KPI Management
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/kpis` | Create a KPI |
+| GET | `/api/kpis` | Retrieve accessible KPIs |
+| GET | `/api/kpis/:id` | Retrieve a specific KPI |
+| PATCH | `/api/kpis/:id` | Update a KPI |
+
+Managers and authorized roles can manage KPI records according to their permissions.
+
+### Financial Records
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/financial-records` | Create a financial record |
+| GET | `/api/financial-records` | Retrieve financial records |
+| GET | `/api/financial-records/:id` | Retrieve a specific record |
+| PATCH | `/api/financial-records/:id` | Update a financial record |
+| DELETE | `/api/financial-records/:id` | Delete a financial record |
+
+Managers can manage financial records. Investors have view-only access.
+
+### Document Management
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/documents/upload` | Upload a PDF document |
+| GET | `/api/documents` | Retrieve accessible documents |
+| GET | `/api/documents/:id` | Retrieve document metadata |
+| GET | `/api/documents/:id/download` | Download a document |
+| PATCH | `/api/documents/:id` | Update document metadata |
+| DELETE | `/api/documents/:id` | Delete a document |
+
+Document upload requirements:
+
+- PDF files only.
+- Maximum file size: 5 MB.
+- Multipart form field: `document`.
+- Document name: `document_name`.
+- Files are stored in the local `uploads/documents/` directory.
+- File names are generated using unique identifiers.
+- Document access is restricted according to ownership and user roles.
+
+PDF signature validation is performed as a basic file-format check. It is not a substitute for full malware scanning.
+
 ## Authentication and Authorization
 
-The backend uses JSON Web Tokens (JWT) to authenticate users.
+The backend uses JWT-based authentication.
 
-For protected API requests, include the token in the HTTP Authorization header:
-
-```text
-Authorization: Bearer YOUR_JWT_TOKEN
-```
-
-Role-based access control restricts operations according to user permissions.
-
-Supported roles include:
+Supported roles:
 
 - administrator
 - business_owner
@@ -208,30 +252,50 @@ Supported roles include:
 - employee
 - investor
 
+Role-based middleware restricts access to protected resources. Resource queries also apply business and ownership restrictions where required.
+
+Passwords are hashed using bcryptjs.
+
+## CORS Configuration
+
+Cross-Origin Resource Sharing is configured using the `cors` middleware.
+
+The allowed frontend origins are controlled through:
+
+```env
+FRONTEND_ORIGINS=http://localhost:5173
+```
+
+Only configured origins are allowed. Multiple origins can be supplied as comma-separated values.
+
+The current development frontend uses Vite on port 5173. A deployment origin can be added when the frontend is deployed.
+
 ## Notification Integration
 
-The backend generates notifications for important events, including:
+Notifications are generated for important events, including:
 
 - Task assignment.
 - Meeting participant invitations.
 
-Users can retrieve and manage their notifications through the notification API.
+Authenticated users can retrieve, read, and delete their notifications.
 
 ## Activity Logging
 
-The activity logging module records important system operations, including:
+The activity logging module records important operations, including:
 
 - Task creation and updates.
 - Meeting creation and updates.
-- Meeting participant additions, attendance updates, and removals.
+- Meeting participant changes.
+- KPI creation and updates.
+- Financial record creation, updates, and deletion.
 
-Activity logs contain information such as the acting user, action, related entity, details, IP address, and timestamp.
+Activity logs contain the acting user, action, related entity, details, IP address, and timestamp.
 
 Only administrators can access activity log endpoints.
 
 ## Database
 
-The MySQL database contains tables for:
+The MySQL database includes:
 
 - Users
 - Businesses
@@ -248,11 +312,21 @@ The MySQL database contains tables for:
 
 Database schema, seed data, and ERD documentation are available in the `database/` directory.
 
-## Error Handling
+## Security and Error Handling
 
-The backend uses centralized error handling and structured JSON responses.
+The backend includes:
 
-Common HTTP status codes include:
+- JWT authentication.
+- Role-based authorization.
+- Parameterized SQL queries.
+- Business and ownership-based access restrictions.
+- Input validation.
+- Restricted document uploads.
+- Centralized error handling.
+- Environment-based secret configuration.
+- Configured CORS origins.
+
+Common HTTP status codes:
 
 | Status | Meaning |
 |---|---|
@@ -266,10 +340,12 @@ Common HTTP status codes include:
 
 ## Development Notes
 
-- Keep credentials and secrets in the local `.env` file.
-- Use `.env.example` as the environment configuration template.
-- Do not commit `node_modules/` or private environment files.
-- Follow the existing layered backend architecture when adding new modules.
+- Keep credentials and secrets in `.env`.
+- Use `.env.example` as the environment template.
+- Never commit `.env` or other private credentials.
+- Do not commit `node_modules/`.
+- Uploaded documents are stored locally and excluded from Git.
+- Follow the existing layered backend architecture when adding modules.
 
 ## Repository
 
@@ -277,4 +353,4 @@ GitHub: https://github.com/MaryamZ-create/BizTrack360
 
 ## License
 
-This project is currently licensed under the ISC license as specified in `package.json`.
+This project is licensed under ISC as specified in `package.json`.
