@@ -1,10 +1,20 @@
 
 const taskService = require('../services/taskService');
+const activityLogService = require('../services/activityLogService');
 
 // Create a new task
 const createTask = async (req, res, next) => {
     try {
         const task = await taskService.createTask(req.body, req.user);
+
+        await activityLogService.recordActivity({
+            user_id: req.user.userId,
+            action: 'task.created',
+            entity_type: 'task',
+            entity_id: task.task_id,
+            details: { title: task.title },
+            ip_address: req.ip
+        });
 
         res.status(201).json({
             success: true,
@@ -41,7 +51,7 @@ const getTasks = async (req, res, next) => {
     }
 };
 
-// Get task details
+// Get task by ID
 const getTaskById = async (req, res, next) => {
     try {
         const task = await taskService.getTaskById(
@@ -81,6 +91,15 @@ const updateTask = async (req, res, next) => {
                 message: 'Task not found.'
             });
         }
+
+        await activityLogService.recordActivity({
+            user_id: req.user.userId,
+            action: 'task.updated',
+            entity_type: 'task',
+            entity_id: task.task_id,
+            details: { title: task.title },
+            ip_address: req.ip
+        });
 
         res.status(200).json({
             success: true,

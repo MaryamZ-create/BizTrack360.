@@ -1,5 +1,6 @@
 
 const taskRepository = require('../repositories/taskRepository');
+const notificationRepository = require('../repositories/notificationRepository');
 
 // Allowed task priorities
 const allowedPriorities = ['low', 'medium', 'high', 'urgent'];
@@ -40,7 +41,6 @@ const isValidDate = (date) => {
 
 // Validate task data
 const validateTaskData = (taskData, isUpdate = false) => {
-
     if (!taskData || typeof taskData !== 'object' || Array.isArray(taskData)) {
         return 'Invalid task data.';
     }
@@ -114,9 +114,24 @@ const canManageTasks = (role) => {
     return ['administrator', 'business_owner', 'manager'].includes(role);
 };
 
+// Generate task assignment notification
+const sendTaskAssignmentNotification = async (task) => {
+    if (!task || !task.assigned_to_user_id) {
+        return;
+    }
+
+    await notificationRepository.createNotification({
+        user_id: task.assigned_to_user_id,
+        task_id: task.task_id,
+        meeting_id: null,
+        title: 'New Task Assigned',
+        message: `You have been assigned a new task: ${task.title}`,
+        notification_type: 'task_assigned'
+    });
+};
+
 // Create task
 const createTask = async (taskData, user) => {
-
     if (!canManageTasks(user.role)) {
         throw createTaskError('You are not authorized to create tasks.', 403);
     }
@@ -127,9 +142,10 @@ const createTask = async (taskData, user) => {
         throw createTaskError(validationError);
     }
 
-    if (taskData.assigned_to_user_id !== undefined &&
-        taskData.assigned_to_user_id !== null) {
-
+    if (
+        taskData.assigned_to_user_id !== undefined &&
+        taskData.assigned_to_user_id !== null
+    ) {
         const employee = await taskRepository.getEmployeeById(
             taskData.assigned_to_user_id,
             user.businessId
@@ -140,7 +156,7 @@ const createTask = async (taskData, user) => {
         }
     }
 
-    return taskRepository.createTask({
+    const createdTask = await taskRepository.createTask({
         business_id: user.businessId,
         created_by_user_id: user.userId,
         title: taskData.title.trim(),
@@ -152,11 +168,14 @@ const createTask = async (taskData, user) => {
         due_date: taskData.due_date ?? null,
         progress_percent: taskData.progress_percent ?? 0
     });
+
+    await sendTaskAssignmentNotification(createdTask);
+
+    return createdTask;
 };
 
 // Get tasks
 const getTasks = async (user, filters = {}) => {
-
     if (canManageTasks(user.role)) {
         return taskRepository.getTasksByBusiness(
             user.businessId,
@@ -176,7 +195,6 @@ const getTasks = async (user, filters = {}) => {
 
 // Get task details
 const getTaskById = async (taskId, user) => {
-
     const task = await taskRepository.getTaskById(
         taskId,
         user.businessId
@@ -202,7 +220,6 @@ const getTaskById = async (taskId, user) => {
 
 // Update task
 const updateTask = async (taskId, updateData, user) => {
-
     const task = await taskRepository.getTaskById(
         taskId,
         user.businessId
@@ -254,7 +271,7 @@ const updateTask = async (taskId, updateData, user) => {
         throw createTaskError(validationError);
     }
 
-    // Validate assignment if it is being changed
+    // Validate new assignment
     if (
         updateData.assigned_to_user_id !== undefined &&
         updateData.assigned_to_user_id !== null
@@ -282,11 +299,22 @@ const updateTask = async (taskId, updateData, user) => {
         throw createTaskError('Due date cannot be earlier than start date.');
     }
 
-    return taskRepository.updateTask(
+    const updatedTask = await taskRepository.updateTask(
         taskId,
         user.businessId,
         updateData
     );
+
+    // Notify only when a new employee is assigned
+    if (
+        updateData.assigned_to_user_id !== undefined &&
+        updateData.assigned_to_user_id !== null &&
+        Number(updateData.assigned_to_user_id) !== Number(task.assigned_to_user_id)
+    ) {
+        await sendTaskAssignmentNotification(updatedTask);
+    }
+
+    return updatedTask;
 };
 
 module.exports = {

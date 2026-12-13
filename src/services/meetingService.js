@@ -1,5 +1,6 @@
 
 const meetingRepository = require('../repositories/meetingRepository');
+const notificationRepository = require('../repositories/notificationRepository');
 
 // Allowed meeting statuses
 const allowedStatuses = [
@@ -352,8 +353,10 @@ const addMeetingParticipant = async (
         return null;
     }
 
-    if (!Number.isInteger(Number(participantUserId)) ||
-        Number(participantUserId) <= 0) {
+    if (
+        !Number.isInteger(Number(participantUserId)) ||
+        Number(participantUserId) <= 0
+    ) {
         throw createMeetingError('Invalid participant user ID.');
     }
 
@@ -372,11 +375,23 @@ const addMeetingParticipant = async (
         );
     }
 
-    return meetingRepository.addMeetingParticipant(
+    const addedParticipant = await meetingRepository.addMeetingParticipant(
         meetingId,
         participantUserId,
         attendanceStatus
     );
+
+    // Generate notification for the meeting participant
+    await notificationRepository.createNotification({
+        user_id: participantUserId,
+        task_id: null,
+        meeting_id: meetingId,
+        title: 'New Meeting Invitation',
+        message: `You have been invited to the meeting: ${meeting.title}`,
+        notification_type: 'meeting_invitation'
+    });
+
+    return addedParticipant;
 };
 
 // Update participant attendance status

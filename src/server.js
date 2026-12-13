@@ -9,7 +9,7 @@ const protectedRoutes = require('./routes/protectedRoutes');
 const taskRoutes = require('./routes/taskRoutes');
 const meetingRoutes = require('./routes/meetingRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
-
+const activityLogRoutes = require('./routes/activityLogRoutes');
 const errorMiddleware = require('./middleware/errorMiddleware');
 const { testConnection } = require('./config/db');
 
@@ -30,7 +30,7 @@ app.use('/api/meetings', meetingRoutes);
 
 app.use('/api/notifications', notificationRoutes);
 console.log('NOTIFICATION ROUTE MOUNTED');
-
+app.use('/api/activity-logs', activityLogRoutes);
 // Handle undefined routes
 app.use((req, res, next) => {
     const error = new Error(`Route not found: ${req.originalUrl}`);
