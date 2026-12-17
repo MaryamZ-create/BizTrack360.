@@ -4,7 +4,7 @@
 
 - **Project Name:** BizTrack360
 - **Testing Phase:** Week 2
-- **Testing Type:** Database Testing, API Validation Testing, Role-Based Access Testing
+- **Testing Type:** Database Testing, API Validation Testing, Role-Based Access Testing, Integration and Performance Testing
 - **Tester:** Testing & Documentation Team
 - **Backend:** Node.js, Express.js
 - **Database:** MySQL
@@ -22,6 +22,7 @@ The objectives of Week 2 were:
 - Test activity log operations.
 - Validate API input fields and error handling.
 - Verify permissions for different user roles.
+- Test database-backend integration and performance.
 - Identify and document backend issues.
 
 ## 3. Testing Activities and Results
@@ -135,7 +136,6 @@ The objectives of Week 2 were:
 | Invalid due date     | 400 — Invalid due date      | PASS     |
 | Duplicate task title | 201 — Task created          | ACCEPTED |
 | Invalid priority     | 400 — Invalid task priority | PASS     |
-| Delete task endpoint | Route not found             | ISSUE    |
 
 **Additional observation:**
 
@@ -143,7 +143,16 @@ The API accepted a task without a description. Therefore, description appears to
 
 Duplicate task titles were accepted. This was not classified as a bug because unique task titles were not established as a requirement.
 
-The DELETE endpoint was unavailable during testing.
+**DELETE API final verification (Maryam — developer-provided results):**
+
+- 8 DELETE API test cases were executed.
+- All 8 test cases passed.
+- Authorized manager successfully deleted a task.
+- Retrieving the deleted task returned 404 Not Found.
+- Employee deletion attempts were rejected with 403 Forbidden.
+- Invalid task IDs returned the expected error responses.
+
+**Status:** DELETE API testing completed successfully (8/8 PASS).
 
 ### 3.7 Role-Based Access Testing
 
@@ -154,17 +163,28 @@ The DELETE endpoint was unavailable during testing.
 
 **Manager tests performed:**
 
-| Test Scenario                 | Result                 | Status |
-| ----------------------------- | ---------------------- | ------ |
-| Retrieve tasks (GET)          | 200 — Successful       | PASS   |
-| Create task (POST)            | Successful             | PASS   |
-| Update task (PATCH)           | Successful             | PASS   |
-| Create task with invalid date | 400 — Invalid due date | PASS   |
-| Delete task (DELETE)          | Route not found        | ISSUE  |
+| Test Scenario | Result | Status |
+|---|---|---|
+| Retrieve tasks (GET) | 200 — Successful | PASS |
+| Create task (POST) | Successful | PASS |
+| Update task (PATCH) | Successful | PASS |
+| Create task with invalid date | 400 — Invalid due date | PASS |
+| Delete task (DELETE) | Successful — 200 OK | PASS |
 
 Business Owner and Investor accounts were not available in the database, so their permissions could not be tested.
 
-Administrator and Employee permissions had already been tested during Week 1.
+Administrator and Employee permissions had already been tested during Week 1. Additional DELETE permission scenarios were included in Maryam's final 8-case test results.
+
+### 3.8 Integrated Database-Backend and Performance Testing
+
+**Testing completed by:** Aqdas (Database Team)
+
+**Results shared:**
+- Integrated workflows: 4/4 passed.
+- Performance queries: 80/80 passed.
+- Reported failures: 0.
+
+**Status:** Completed successfully, based on Aqdas's shared testing results.
 
 ## 4. Issues Identified
 
@@ -180,8 +200,10 @@ Administrator and Employee permissions had already been tested during Week 1.
 - **Module:** Task Management
 - **Endpoint:** `DELETE /api/tasks/:id`
 - **Expected:** Authorized users should be able to delete a task.
-- **Actual:** API returned `Route not found`.
-- **Status:** Open — Reported to backend developer.
+- **Actual:** The endpoint initially returned `Route not found`.
+- **Resolution:** Backend developer addressed the missing DELETE route.
+- **Final Verification:** 8 out of 8 DELETE API test cases passed, according to Maryam's shared results.
+- **Status:** Resolved.
 
 ## 5. Test Data Cleanup
 
@@ -199,13 +221,20 @@ Temporary test records were removed after testing.
 - Business Owner and Investor accounts were unavailable.
 - Actual document file upload was not tested.
 - Actual report generation and download were not tested.
-- DELETE Task API route was unavailable.
+- Negative KPI score validation remains an open issue.
 - KPI API permissions could not be tested because a KPI API route/controller was not available in the tested backend.
 
 ## 7. Overall Status
 
-Week 2 database testing, API validation and available role-based access checks were performed.
+Week 2 database testing, API validation, available role-based access checks, and documentation activities were completed.
 
-Some issues and unverified features remain and require developer review or further testing.
+**Final shared testing results:**
+- Database-backend integrated workflows: 4/4 passed (Aqdas's results).
+- Performance queries: 80/80 passed (Aqdas's results).
+- Task DELETE API: 8/8 test cases passed (Maryam's results).
+- The missing DELETE API route issue was resolved.
+- Negative KPI score validation remains an open issue.
 
-**Week 2 Status:** Testing activities completed; identified issues remain open.
+Some features, including actual document uploads, report generation/download, and permissions for unavailable user roles, remain unverified.
+
+**Week 2 Status:** Testing activities and documentation completed. Reported integration, performance, and DELETE API checks passed. Remaining limitations and the open KPI issue have been documented.
