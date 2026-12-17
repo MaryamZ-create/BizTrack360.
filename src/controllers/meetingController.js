@@ -1,5 +1,6 @@
 
 const meetingService = require('../services/meetingService');
+const activityLogService = require('../services/activityLogService');
 
 // Create a new meeting
 const createMeeting = async (req, res, next) => {
@@ -8,6 +9,15 @@ const createMeeting = async (req, res, next) => {
             req.body,
             req.user
         );
+
+        await activityLogService.recordActivity({
+            user_id: req.user.userId,
+            action: 'meeting.created',
+            entity_type: 'meeting',
+            entity_id: meeting.meeting_id,
+            details: { title: meeting.title },
+            ip_address: req.ip
+        });
 
         res.status(201).json({
             success: true,
@@ -87,6 +97,15 @@ const updateMeeting = async (req, res, next) => {
             });
         }
 
+        await activityLogService.recordActivity({
+            user_id: req.user.userId,
+            action: 'meeting.updated',
+            entity_type: 'meeting',
+            entity_id: meeting.meeting_id,
+            details: { title: meeting.title },
+            ip_address: req.ip
+        });
+
         res.status(200).json({
             success: true,
             message: 'Meeting updated successfully.',
@@ -114,6 +133,17 @@ const addMeetingParticipant = async (req, res, next) => {
             });
         }
 
+        await activityLogService.recordActivity({
+            user_id: req.user.userId,
+            action: 'meeting.participant_added',
+            entity_type: 'meeting',
+            entity_id: Number(req.params.id),
+            details: {
+                participant_user_id: Number(req.body.user_id)
+            },
+            ip_address: req.ip
+        });
+
         res.status(201).json({
             success: true,
             message: 'Meeting participant added successfully.',
@@ -140,6 +170,18 @@ const updateParticipantStatus = async (req, res, next) => {
                 message: 'Meeting or participant not found.'
             });
         }
+
+        await activityLogService.recordActivity({
+            user_id: req.user.userId,
+            action: 'meeting.participant_status_updated',
+            entity_type: 'meeting',
+            entity_id: Number(req.params.id),
+            details: {
+                participant_user_id: Number(req.params.userId),
+                attendance_status: req.body.attendance_status
+            },
+            ip_address: req.ip
+        });
 
         res.status(200).json({
             success: true,
@@ -173,6 +215,17 @@ const removeMeetingParticipant = async (req, res, next) => {
                 message: 'Meeting participant not found.'
             });
         }
+
+        await activityLogService.recordActivity({
+            user_id: req.user.userId,
+            action: 'meeting.participant_removed',
+            entity_type: 'meeting',
+            entity_id: Number(req.params.id),
+            details: {
+                participant_user_id: Number(req.params.userId)
+            },
+            ip_address: req.ip
+        });
 
         res.status(200).json({
             success: true,

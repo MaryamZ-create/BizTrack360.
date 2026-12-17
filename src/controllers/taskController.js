@@ -1,10 +1,20 @@
 
 const taskService = require('../services/taskService');
+const activityLogService = require('../services/activityLogService');
 
 // Create a new task
 const createTask = async (req, res, next) => {
     try {
         const task = await taskService.createTask(req.body, req.user);
+
+        await activityLogService.recordActivity({
+            user_id: req.user.userId,
+            action: 'task.created',
+            entity_type: 'task',
+            entity_id: task.task_id,
+            details: { title: task.title },
+            ip_address: req.ip
+        });
 
         res.status(201).json({
             success: true,
@@ -41,7 +51,7 @@ const getTasks = async (req, res, next) => {
     }
 };
 
-// Get task details
+// Get task by ID
 const getTaskById = async (req, res, next) => {
     try {
         const task = await taskService.getTaskById(
@@ -82,6 +92,15 @@ const updateTask = async (req, res, next) => {
             });
         }
 
+        await activityLogService.recordActivity({
+            user_id: req.user.userId,
+            action: 'task.updated',
+            entity_type: 'task',
+            entity_id: task.task_id,
+            details: { title: task.title },
+            ip_address: req.ip
+        });
+
         res.status(200).json({
             success: true,
             message: 'Task updated successfully.',
@@ -92,9 +111,47 @@ const updateTask = async (req, res, next) => {
     }
 };
 
+// Delete task
+const deleteTask = async (req, res, next) => {
+    try {
+        const task = await taskService.deleteTask(
+            req.params.id,
+            req.user
+        );
+
+        if (!task) {
+            return res.status(404).json({
+                success: false,
+                message: 'Task not found.'
+            });
+        }
+
+        await activityLogService.recordActivity({
+            user_id: req.user.userId,
+            action: 'task.deleted',
+            entity_type: 'task',
+            entity_id: task.task_id,
+            details: { title: task.title },
+            ip_address: req.ip
+        });
+
+        res.status(200).json({
+            success: true,
+            message: 'Task deleted successfully.',
+            data: {
+                task_id: task.task_id,
+                title: task.title
+            }
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     createTask,
     getTasks,
     getTaskById,
-    updateTask
+    updateTask,
+    deleteTask
 };

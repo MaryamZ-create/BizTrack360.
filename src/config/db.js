@@ -13,24 +13,34 @@ const db = mysql.createPool({
 });
 
 const testConnection = async () => {
-    // Check whether database credentials are configured
-    if (
-        !process.env.DB_HOST ||
-        !process.env.DB_USER ||
-        !process.env.DB_NAME
-    ) {
-        console.log('Database connection is not configured yet.');
-        return;
+    const requiredConfig = [
+        'DB_HOST',
+        'DB_USER',
+        'DB_PASSWORD',
+        'DB_NAME'
+    ];
+
+    const missingConfig = requiredConfig.filter(
+        key => !process.env[key]
+    );
+
+    if (missingConfig.length > 0) {
+        throw new Error(
+            `Missing database configuration: ${missingConfig.join(', ')}`
+        );
     }
 
+    let connection;
+
     try {
-        const connection = await db.getConnection();
-
+        connection = await db.getConnection();
         console.log('MySQL Database Connected Successfully');
-
-        connection.release();
     } catch (error) {
-        console.error('Database connection failed:', error.message);
+        throw new Error(`Database connection failed: ${error.message}`);
+    } finally {
+        if (connection) {
+            connection.release();
+        }
     }
 };
 
