@@ -373,9 +373,33 @@ const updateKPI = async (kpiId, updateData, user) => {
     );
 };
 
+// Delete KPI
+const deleteKPI = async (kpiId, user) => {
+    validateUser(user);
+
+    if (!canManageKPIs(user)) {
+        throw createKPIError('You are not allowed to delete KPIs.', 403);
+    }
+
+    const id = validatePositiveId(kpiId, 'KPI ID');
+
+    const existingKPI = await kpiRepository.getKPIById(
+        id,
+        Number(user.businessId)
+    );
+
+    if (!existingKPI) {
+        throw createKPIError('KPI not found.', 404);
+    }
+
+    await kpiRepository.deleteKPI(id, Number(user.businessId));
+    return existingKPI;
+};
+
 module.exports = {
     createKPI,
     getKPIs,
     getKPIById,
-    updateKPI
+    updateKPI,
+    deleteKPI
 };

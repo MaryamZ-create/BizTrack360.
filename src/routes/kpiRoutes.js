@@ -20,5 +20,8 @@ router.get('/:id', kpiController.getKPIById);
 // Update KPI
 router.patch('/:id', kpiController.updateKPI);
 
+// Delete KPI
+router.delete('/:id', kpiController.deleteKPI);
+
 module.exports = router;
 

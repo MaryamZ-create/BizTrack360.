@@ -143,6 +143,17 @@ const updateKPI = async (kpiId, businessId, updateData) => {
     return getKPIById(kpiId, businessId);
 };
 
+// Delete KPI within a business
+const deleteKPI = async (kpiId, businessId) => {
+    const [result] = await db.execute(
+        `DELETE FROM kpis
+         WHERE kpi_id = ? AND business_id = ?`,
+        [kpiId, businessId]
+    );
+
+    return result.affectedRows > 0;
+};
+
 // Verify active user belongs to the business
 const getActiveUserById = async (userId, businessId) => {
     const [rows] = await db.execute(
@@ -177,6 +188,7 @@ module.exports = {
     getKPIsByBusiness,
     getKPIsByUser,
     updateKPI,
+    deleteKPI,
     getActiveUserById,
     getTaskById
 };

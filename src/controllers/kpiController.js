@@ -100,9 +100,34 @@ const updateKPI = async (req, res, next) => {
     }
 };
 
+// Delete KPI
+const deleteKPI = async (req, res, next) => {
+    try {
+        const kpi = await kpiService.deleteKPI(req.params.id, req.user);
+
+        await activityLogService.recordActivity({
+            user_id: req.user.userId,
+            action: 'kpi.deleted',
+            entity_type: 'kpi',
+            entity_id: kpi.kpi_id,
+            details: { kpi_name: kpi.kpi_name },
+            ip_address: req.ip
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: 'KPI deleted successfully.',
+            data: kpi
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     createKPI,
     getKPIs,
     getKPIById,
-    updateKPI
+    updateKPI,
+    deleteKPI
 };
