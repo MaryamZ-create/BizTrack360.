@@ -1,24 +1,116 @@
 # BizTrack360 – Business Management Platform
 
-BizTrack360 is a web-based business management platform designed to centralize organizational activities. It provides task allocation, meeting management, notifications, activity logging, KPI monitoring, financial record management, and document management.
+BizTrack360 is a comprehensive web-based business management platform designed to centralize organizational processes, including stakeholder management, task allocation, meetings, performance monitoring, financial records, document management, notifications, and activity logging.
+
+This repository contains the frontend and backend components developed as part of the Software Construction project.
 
 ## Project Overview
 
-The backend provides RESTful APIs using Node.js, Express.js, and MySQL. It follows a layered architecture with separate routes, controllers, services, repositories, middleware, and database configuration.
+The platform provides a role-based dashboard and RESTful backend APIs to support business operations.
+
+The frontend is built using React and Vite. The backend uses Node.js, Express.js, and MySQL with a layered architecture.
 
 ## Technology Stack
 
-- Runtime: Node.js
-- Backend Framework: Express.js
-- Database: MySQL
-- Database Driver: mysql2
-- Authentication: JSON Web Tokens (JWT)
-- Password Hashing: bcryptjs
-- Environment Configuration: dotenv
-- Cross-Origin Resource Sharing: cors
-- File Upload Handling: multer
+### Frontend
+- React
+- Vite
+- JavaScript
+- CSS
+- React Router DOM
+- REST API Integration
 
-## Project Structure
+### Backend
+- Node.js
+- Express.js
+- MySQL
+- mysql2
+- JSON Web Tokens (JWT)
+- bcryptjs
+- dotenv
+- cors
+- multer
+
+## User Roles
+
+- Administrator
+- Business Owner
+- Manager
+- Employee
+- Investor
+
+## Frontend Features
+
+### Week 1 – Frontend Foundation
+- React application setup using Vite.
+- Login page and form validation.
+- Role-based dashboard layout.
+- Sidebar navigation and routing.
+- Responsive base styling.
+
+### Week 2 – Core Modules
+- Task management interface.
+- Create and assign tasks.
+- Update task status and progress.
+- Meetings list and meeting creation.
+- Login, tasks, and meetings API integration.
+
+### Week 3 – Integration and Refinement
+- Dashboard metrics connected to task and meeting data.
+- Recent tasks and upcoming meetings.
+- Task search and status filtering.
+- Session persistence using local storage.
+- Responsive layout improvements.
+- Loading, error, and empty-state handling.
+
+### Frontend API Configuration
+
+Create a `.env` file inside the `frontend-app` folder:
+
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+The backend server must be running for API-connected features to work.
+
+### Frontend Installation and Run
+
+Open a terminal inside `frontend-app` and run:
+
+```bash
+npm install
+npm run dev
+```
+
+Create a production build:
+
+```bash
+npm run build
+```
+
+### Frontend Project Structure
+
+```text
+frontend-app/
+├── public/
+├── src/
+│   ├── assets/
+│   ├── App.jsx
+│   ├── App.css
+│   ├── index.css
+│   └── main.jsx
+├── index.html
+├── package.json
+└── vite.config.js
+```
+
+### Frontend Implementation Notes
+
+The login, task management, meeting management, and dashboard task/meeting summaries are connected to backend APIs.
+
+The KPI, Finance, Documents, Notifications, and Reports sections currently provide frontend demonstration interfaces and are not claimed as fully backend-integrated.
+
+## Backend Project Structure
 
 ```text
 BizTrack360/
@@ -42,36 +134,25 @@ BizTrack360/
 └── README.md
 ```
 
-## Prerequisites
+## Backend Prerequisites
 
 - Node.js and npm
 - MySQL Server
 - Git
 
-## Installation and Setup
+## Backend Installation and Setup
 
-### 1. Clone the Backend Branch
+Install dependencies:
 
 ```bash
-git clone --branch backend --single-branch https://github.com/MaryamZ-create/BizTrack360.git
-cd BizTrack360
+npm install
 ```
-
-### 2. Install Dependencies
 
 On Windows PowerShell:
 
 ```powershell
 npm.cmd install
 ```
-
-On other terminals:
-
-```bash
-npm install
-```
-
-### 3. Create the Database
 
 Create the database:
 
@@ -80,20 +161,16 @@ CREATE DATABASE biztrack360;
 USE biztrack360;
 ```
 
-Import the schema and seed data:
+Import the database schema and seed data:
 
 ```bash
 mysql -u YOUR_DB_USER -p biztrack360 < database/schema.sql
 mysql -u YOUR_DB_USER -p biztrack360 < database/seed.sql
 ```
 
-Replace `YOUR_DB_USER` with your configured MySQL username.
+Create a `.env` file in the backend project root using `.env.example` as a reference.
 
-### 4. Configure Environment Variables
-
-Create a `.env` file in the project root using `.env.example` as a reference.
-
-Configure these variables:
+Example configuration:
 
 ```env
 PORT=5000
@@ -113,7 +190,7 @@ Generate a strong random JWT secret. Keep `.env` private and never commit it to 
 
 For multiple frontend origins, separate the URLs with commas.
 
-### 5. Start the Backend Server
+### Start the Backend Server
 
 On Windows PowerShell:
 
@@ -244,28 +321,18 @@ Administrators, business owners, and managers can manage financial records. Inve
 | DELETE | `/api/documents/:id` | Delete a document |
 
 Document upload requirements:
-
 - PDF files only.
 - Maximum file size: 5 MB.
 - Multipart form field: `document`.
 - Document name: `document_name`.
 - Files are stored in the local `uploads/documents/` directory.
-- File names are generated using unique identifiers.
 - Document access is restricted according to ownership and user roles.
 
-PDF signature validation is performed as a basic file-format check. It is not a substitute for full malware scanning.
+PDF signature validation is a basic file-format check and is not a substitute for full malware scanning.
 
 ## Authentication and Authorization
 
 The backend uses JWT-based authentication.
-
-Supported roles:
-
-- administrator
-- business_owner
-- manager
-- employee
-- investor
 
 Role-based middleware restricts access to protected resources. Resource queries also apply business and ownership restrictions where required.
 
@@ -275,20 +342,17 @@ Passwords are hashed using bcryptjs.
 
 Cross-Origin Resource Sharing is configured using the `cors` middleware.
 
-The allowed frontend origins are controlled through:
+Allowed frontend origins are controlled through:
 
 ```env
 FRONTEND_ORIGINS=http://localhost:5173
 ```
 
-Only configured origins are allowed. Multiple origins can be supplied as comma-separated values.
-
-The current development frontend uses Vite on port 5173. A deployment origin can be added when the frontend is deployed.
+Multiple origins can be supplied as comma-separated values.
 
 ## Notification Integration
 
 Notifications are generated for important events, including:
-
 - Task assignment.
 - Meeting participant invitations.
 
@@ -297,21 +361,17 @@ Authenticated users can retrieve, read, and delete their notifications.
 ## Activity Logging
 
 The activity logging module records important operations, including:
-
 - Task creation and updates.
 - Meeting creation and updates.
 - Meeting participant changes.
 - KPI creation and updates.
 - Financial record creation, updates, and deletion.
 
-Activity logs contain the acting user, action, related entity, details, IP address, and timestamp.
-
 Only administrators can access activity log endpoints.
 
 ## Database
 
 The MySQL database includes:
-
 - Users
 - Businesses
 - Departments
@@ -330,7 +390,6 @@ Database schema, seed data, and ERD documentation are available in the `database
 ## Security and Error Handling
 
 The backend includes:
-
 - JWT authentication.
 - Role-based authorization.
 - Parameterized SQL queries.
@@ -365,8 +424,6 @@ Common HTTP status codes:
 ## Repository
 
 GitHub: https://github.com/MaryamZ-create/BizTrack360
-
-The backend development branch is `backend`.
 
 ## License
 
