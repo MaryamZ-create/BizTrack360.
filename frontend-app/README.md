@@ -1,16 +1,115 @@
-# React + Vite
+# BizTrack360 – Frontend Application
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Project Overview
+BizTrack360 is a business management application designed to provide a role-based workspace for managing business activities.
 
-Currently, two official plugins are available:
+This frontend application is developed using React and Vite. It provides a login page, dashboard, navigation, and task management interface.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Technologies Used
+- React
+- JavaScript
+- Vite
+- React Router DOM
+- CSS
+- REST API integration
 
-## React Compiler
+## Implemented Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### 1. Authentication
+- Login page with email and password validation.
+- Integration with the backend login API.
+- JWT token storage using localStorage.
+- Role-aware user interface.
 
-## Expanding the ESLint configuration
+### 2. Dashboard
+- Dashboard layout with sidebar navigation.
+- User welcome section.
+- Navigation for different business modules.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### 3. Task Management
+- Integration with backend task APIs.
+- Display of assigned tasks for employees.
+- Display of all tasks for authorized management roles.
+- Task creation and assignment.
+- Task status updates.
+- Task progress display.
+
+### 4. Additional Modules
+The following modules currently contain sample/demo data:
+- Meetings
+- KPI & Performance
+- Finance
+- Documents
+- Notifications
+- Reports
+
+## Project Structure
+
+```text
+frontend-app/
+├── public/
+├── src/
+│   ├── assets/
+│   ├── App.jsx
+│   ├── App.css
+│   ├── index.css
+│   └── main.jsx
+├── index.html
+├── package.json
+└── vite.config.js
+```
+
+## Installation and Setup
+
+### Requirements
+- Node.js
+- npm
+- Backend server running
+
+### 1. Install dependencies
+
+```bash
+npm install
+```
+
+### 2. Configure the API URL
+
+Create a `.env` file inside the `frontend-app` folder:
+
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+### 3. Start the frontend
+
+```bash
+npm run dev
+```
+
+Open the local URL displayed in the terminal, usually:
+
+```text
+http://localhost:5173/
+```
+
+The backend must also be running for authentication and task management features to work.
+
+## Available Scripts
+
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Start development server |
+| `npm run build` | Build production files |
+| `npm run lint` | Check code using ESLint |
+| `npm run preview` | Preview production build |
+
+## Development Status
+
+The frontend foundation, role-aware navigation, login integration, and task management API integration have been implemented.
+
+Other modules currently use sample/demo data and require further backend integration.
+
+## GitHub Branch
+
+Frontend development is maintained on the `frontend` branch.
+
