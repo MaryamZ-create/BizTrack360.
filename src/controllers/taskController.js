@@ -111,9 +111,47 @@ const updateTask = async (req, res, next) => {
     }
 };
 
+// Delete task
+const deleteTask = async (req, res, next) => {
+    try {
+        const task = await taskService.deleteTask(
+            req.params.id,
+            req.user
+        );
+
+        if (!task) {
+            return res.status(404).json({
+                success: false,
+                message: 'Task not found.'
+            });
+        }
+
+        await activityLogService.recordActivity({
+            user_id: req.user.userId,
+            action: 'task.deleted',
+            entity_type: 'task',
+            entity_id: task.task_id,
+            details: { title: task.title },
+            ip_address: req.ip
+        });
+
+        res.status(200).json({
+            success: true,
+            message: 'Task deleted successfully.',
+            data: {
+                task_id: task.task_id,
+                title: task.title
+            }
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     createTask,
     getTasks,
     getTaskById,
-    updateTask
+    updateTask,
+    deleteTask
 };

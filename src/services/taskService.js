@@ -317,10 +317,39 @@ const updateTask = async (taskId, updateData, user) => {
     return updatedTask;
 };
 
+// Delete task
+const deleteTask = async (taskId, user) => {
+    if (!canManageTasks(user.role)) {
+        throw createTaskError('You are not authorized to delete tasks.', 403);
+    }
+
+    if (
+        typeof taskId !== 'string' ||
+        !/^[1-9]\d*$/.test(taskId) ||
+        !Number.isSafeInteger(Number(taskId))
+    ) {
+        throw createTaskError('Invalid task ID.');
+    }
+
+    const task = await taskRepository.getTaskById(
+        taskId,
+        user.businessId
+    );
+
+    if (!task) {
+        return null;
+    }
+
+    await taskRepository.deleteTask(taskId, user.businessId);
+
+    return task;
+};
+
 module.exports = {
     validateTaskData,
     createTask,
     getTasks,
     getTaskById,
-    updateTask
+    updateTask,
+    deleteTask
 };
