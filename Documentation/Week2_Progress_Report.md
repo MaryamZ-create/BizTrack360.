@@ -127,15 +127,15 @@ The objectives of Week 2 were:
 
 **Endpoint tested:** `POST /api/tasks`
 
-| Test Scenario | Actual Result | Status |
-|---|---|---|
-| Empty task title | 400 — Task title required | PASS |
-| Missing description | 201 — Task created | PASS |
-| Numeric task title | 400 — Invalid title | PASS |
-| Invalid task status | 400 — Invalid task status | PASS |
-| Invalid due date | 400 — Invalid due date | PASS |
-| Duplicate task title | 201 — Task created | ACCEPTED |
-| Invalid priority | 400 — Invalid task priority | PASS |
+| Test Scenario        | Actual Result               | Status   |
+| -------------------- | --------------------------- | -------- |
+| Empty task title     | 400 — Task title required   | PASS     |
+| Missing description  | 201 — Task created          | PASS     |
+| Numeric task title   | 400 — Invalid title         | PASS     |
+| Invalid task status  | 400 — Invalid task status   | PASS     |
+| Invalid due date     | 400 — Invalid due date      | PASS     |
+| Duplicate task title | 201 — Task created          | ACCEPTED |
+| Invalid priority     | 400 — Invalid task priority | PASS     |
 
 **Additional observation:**
 
