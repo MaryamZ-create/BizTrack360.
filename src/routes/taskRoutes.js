@@ -20,4 +20,7 @@ router.get('/:id', taskController.getTaskById);
 // Update a task
 router.patch('/:id', taskController.updateTask);
 
+// Delete a task
+router.delete('/:id', taskController.deleteTask);
+
 module.exports = router;

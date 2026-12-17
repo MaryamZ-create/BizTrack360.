@@ -1,7 +1,6 @@
 
 const { db } = require('../config/db');
 
-// Columns that can be updated through this repository.
 const ALLOWED_UPDATE_FIELDS = [
     'title',
     'description',
@@ -13,7 +12,6 @@ const ALLOWED_UPDATE_FIELDS = [
     'progress_percent'
 ];
 
-// Columns accepted when creating a task.
 const ALLOWED_CREATE_FIELDS = [
     'business_id',
     'title',
@@ -178,6 +176,46 @@ async function updateTask(taskId, businessId, updateData) {
     return getTaskById(taskId, businessId);
 }
 
+// Delete a task while preserving linked KPI and notification records
+async function deleteTask(taskId, businessId) {
+    const connection = await db.getConnection();
+
+    try {
+        await connection.beginTransaction();
+
+        // Preserve notifications by removing their task reference.
+        await connection.execute(
+            'UPDATE notifications SET task_id = NULL WHERE task_id = ?',
+            [taskId]
+        );
+
+        // Preserve KPIs by removing their task reference.
+        await connection.execute(
+            'UPDATE kpis SET task_id = NULL WHERE task_id = ?',
+            [taskId]
+        );
+
+        // Delete only the task belonging to the specified business.
+        const [result] = await connection.execute(
+            'DELETE FROM tasks WHERE task_id = ? AND business_id = ?',
+            [taskId, businessId]
+        );
+
+        if (result.affectedRows !== 1) {
+            throw new Error('Task deletion failed.');
+        }
+
+        await connection.commit();
+
+        return true;
+    } catch (error) {
+        await connection.rollback();
+        throw error;
+    } finally {
+        connection.release();
+    }
+}
+
 // Get an active employee belonging to a business
 async function getEmployeeById(userId, businessId) {
     const sql = `
@@ -208,5 +246,6 @@ module.exports = {
     getTasksByBusiness,
     getTasksByAssignee,
     updateTask,
+    deleteTask,
     getEmployeeById
 };
